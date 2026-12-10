@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spellaton2026</title>
+<style>
+:root{--navy:#10234b;--blue:#2867e8;--cyan:#35c9d0;--purple:#7658df;--ink:#17233d;--muted:#68758d;--paper:#f4f7ff;--white:#fff;--line:#e2e9f7;--green:#16875d;--orange:#ffb84d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef4ff,#f8f4ff 55%,#e9fbfb);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh}
+header{padding:22px max(5vw,20px);background:var(--navy);color:white;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.brand{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:900;letter-spacing:-1px}.brand span{color:#54e0df}.tagline{color:#c9d8fa;font-size:.9rem}
+main{max-width:1100px;margin:28px auto;padding:0 18px 60px}.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 14px 40px #183a7410;margin-bottom:20px}
+h1,h2,h3{margin-top:0;color:var(--navy)}h1{font-size:clamp(1.7rem,4vw,2.6rem)}h2{font-size:1.55rem}p{line-height:1.55}.muted{color:var(--muted)}.hidden{display:none!important}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:13px;padding:12px 17px;font-weight:800;cursor:pointer;font-size:.95rem;transition:.18s}
+.tab{background:#eaf0ff;color:#24416f}.tab.active,button.primary{background:var(--blue);color:white}.tab:hover,button:hover{transform:translateY(-1px);filter:brightness(1.04)}
+button.secondary{background:#e9f8f8;color:#12676c}button.dark{background:var(--navy);color:white}button.soft{background:#f0edff;color:#5b45bd}button.danger{background:#fff0f0;color:#b33d3d}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tile{background:#f7f9ff;border:1px solid var(--line);border-radius:17px;padding:18px}.tile h3{margin-bottom:7px}
+label{display:block;font-weight:750;margin:12px 0 7px}select,input[type=text]{width:100%;padding:13px;border:1.5px solid #d8e1f2;border-radius:12px;font:inherit;background:white;color:var(--ink)}button{margin:5px 5px 5px 0}
+.word{font-size:clamp(2rem,8vw,4rem);font-weight:950;letter-spacing:1px;text-align:center;color:var(--blue);margin:20px 0;overflow-wrap:anywhere}
+.letter{font-size:5rem;font-weight:950;text-align:center;color:var(--purple);margin:15px}.status{padding:12px 15px;border-radius:12px;background:#eff5ff;color:#36517e;margin:12px 0}.good{background:#e9f8f0;color:#126b49}.warn{background:#fff7e8;color:#8b5b0b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+.progress{height:9px;background:#e8edf7;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}
+.big-number{font-size:2.3rem;font-weight:900;color:var(--navy)}.wordlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;max-height:370px;overflow:auto}.worditem{padding:9px 11px;background:#f5f7fc;border-radius:9px;font-weight:650}.worditem small{color:var(--muted)}
+.history-item{padding:13px 0;border-bottom:1px solid var(--line)}.history-item:last-child{border:0}.history-item audio{width:min(100%,360px);display:block;margin-top:8px}
+footer{text-align:center;color:#8290a7;font-size:.85rem;padding:20px}
+@media(max-width:600px){header{align-items:flex-start}.row>*{min-width:100%}.row button{width:100%}.panel{border-radius:17px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Spellaton<span>2026</span></div><div class="tagline">Practice • Play • Learn — English spelling training</div></div><div class="tagline">5th &amp; 6th Grade Word Lists</div></header>
+<main>
+<section id="gate" class="panel">
+<h1>Welcome to Spellaton2026!</h1>
+<p>Before entering, complete this quick practice check. This is a learning check, not a security test.</p>
+<div class="tile">
+<h3>Choose your challenge</h3>
+<div class="row"><button class="primary" onclick="startGate('write')">I will type the word</button><button class="secondary" onclick="startGate('voice')">I will say the word</button></div>
+<div id="gateTask" class="hidden">
+<div class="status" id="gatePrompt"></div>
+<div id="gateWrite" class="hidden"><input id="gateAnswer" type="text" placeholder="Type the word you hear"><button class="primary" onclick="checkGate()">Check my answer</button></div>
+<div id="gateVoice" class="hidden"><button class="primary" onclick="speakGate()">Play the word again</button><button class="secondary" onclick="beginGateRecording()">Start recording</button><button class="dark" onclick="stopGateRecording()">Stop recording &amp; enter</button><div id="gateVoiceStatus" class="muted"></div></div>
+<div id="gateFeedback" class="status hidden"></div>
+</div></div>
+</section>
+<section id="app" class="hidden">
+<div class="panel">
+<div class="row"><div><h1>Your spelling practice space</h1><p class="muted">Choose a grade and explore the word lists.</p></div><div style="max-width:220px"><label for="grade">Word list</label><select id="grade" onchange="changeGrade()"><option value="5">5th Grade</option><option value="6">6th Grade</option></select></div></div>
+<div class="tabs">
+<button class="tab active" data-tab="learn" onclick="showTab('learn')">Learn</button>
+<button class="tab" data-tab="practice" onclick="showTab('practice')">Practice</button>
+<button class="tab" data-tab="play" onclick="showTab('play')">Play</button>
+<button class="tab" data-tab="history" onclick="showTab('history')">History</button>
+</div>
+<div id="learn" class="tabcontent">
+<h2>Learn the sounds</h2><p>Explore the alphabet, letter names and common English letter combinations.</p>
+<div class="tile"><h3>Alphabet A–Z</h3><div class="wordlist" id="alphabet"></div></div>
+<div class="tile" style="margin-top:14px"><h3>Letter combinations</h3><p class="muted">Listen to each sound and practise saying it.</p><div class="wordlist" id="clusters"></div></div>
+<div class="tile" style="margin-top:14px"><h3>Word list explorer</h3><div class="wordlist" id="learnWords"></div></div>
+</div>
+<div id="practice" class="tabcontent hidden">
+<h2>Practice: A–Z</h2><p>Get one random letter. Listen, say its name, and save your recording in History.</p>
+<div class="tile"><div class="muted">Your letter</div><div class="letter" id="practiceLetter">?</div><div class="row"><button class="primary" onclick="newLetter()">Give me a letter</button><button class="secondary" onclick="speakLetter()">Hear letter name</button></div><div class="row"><button class="secondary" onclick="startRecording('practice')">Record my voice</button><button class="dark" onclick="stopRecording()">Stop &amp; save</button></div><div id="practiceStatus" class="status">Choose a letter to begin.</div></div>
+</div>
+<div id="play" class="tabcontent hidden">
+<h2>Play</h2>
+<div class="grid">
+<div class="tile"><h3>Random Spelling (1–75)</h3><p>Get a numbered word from your grade list. Listen to it, then spell it aloud, letter by letter.</p><div class="big-number" id="randomNumber">—</div><div class="word" id="randomWord">Ready?</div><button class="primary" onclick="newRandomWord()">Pick a random word</button><button class="secondary" onclick="speakCurrentWord()">Hear the word</button><div class="row"><button class="secondary" onclick="startRecording('random')">Record spelling</button><button class="dark" onclick="stopRecording()">Stop &amp; save</button></div><div id="randomStatus" class="status">Your recording will be saved with the word and number.</div></div>
+<div class="tile"><h3>Pasapalabra A–Z</h3><p>Read the clue, type the answer, and record yourself spelling it aloud.</p><div class="big-number" id="clueLetter">A</div><div class="status" id="clueText">Press “Start round” to get your first clue.</div><input id="clueAnswer" type="text" placeholder="Type the answer"><button class="primary" onclick="checkClue()">Check answer</button><button class="soft" onclick="nextClue()">Next / Pass</button><div class="row"><button class="secondary" onclick="startRecording('pasapalabra')">Record spelling</button><button class="dark" onclick="stopRecording()">Stop &amp; save</button></div><div id="clueStatus" class="status">Complete the clue, then record your spelling.</div><button class="primary" onclick="startPasapalabra()">Start round</button></div>
+</div>
+</div>
+<div id="history" class="tabcontent hidden">
+<div class="row"><div><h2>My History</h2><p class="muted">Your saved words, typed answers and voice recordings stay on this browser.</p></div><button class="danger" onclick="clearHistory()">Clear history</button></div>
+<div id="historyList"></div>
+</div>
+</div>
+</section>
+</main>
+<footer>Spellaton2026 • Keep practising, keep learning.</footer>
+<script>
+const lists={
+5:["Abilities","Admire","Advice","Affect","Amazing","Annoyed","Ancestry","Application","Autumn","Both","Celebrities","Cheer","Childhood","Communities","Decision","Delicious","Earth","Environment","Eclipses","Failed","Script","Season","Scientists","Since","Solar System","Hometown","However","Kind","Kingdoms","Longest","Match","Moon","Navigating","Neighbor","Oceans","Obligations","Orbit","Orphan","Popular","Routine","Respect","Frightening","Hemisphere","Holiday","Longest","Amazing","Decision","Environment","Respect","Responsibilities","Responsibilities","Rural","Scored","Script","Season","Scientists","Since","Solar System","Spontaneous","Literature","Unlike","Urban","Which","Worst","Young","Disappearance","Extraordinary","Investigation","Responsible","Longest","Survival","Dangerous","Equipment","Journey","Shelter","Discover"],
+6:["Shoots","Ancestors","stomachache","toothache","Orchard","enjoy","Bloom","Pollination","Humming","Rustle","Whisper","Oxygen","Queen","Hive","Honey","Wildflowers","Farmers","Seeds","Jewelry","Ecosystem","Journey","Ticket","lavender","periwinkle","interesting","Passport","Suitcase","Airport","Sightseeing","Landmarks","Hunter","Roots","Branches","Twisted ankle","Bewitched","sightseeing","voyage","Jungle","Valley","Ecosystem","Jewelry","Mountains","Voyage","Abroad","Flight","Vacation","Sunglasses","Princess","Carpet","Drawers","Sore throat","Sleepover","Candles","Invitation","Streamers","head bump","Relatives","bruise","Marigold","Antiques","Glamorous","Sensible","Disadvantages","Lightning","Treasures","Magical","Expensive","Palace","Magician","Firefighter","Antenna","Environment","Extraordinary","Project","Literature"]
+};
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const combos=[["ch","as in chair"],["sh","as in ship"],["th","as in think / this"],["ph","as in phone"],["wh","as in what"],["ck","as in duck"],["ng","as in sing"],["qu","as in queen"],["ee","as in green"],["ea","as in team"],["oo","as in moon / book"],["ai","as in train"],["ay","as in day"],["oa","as in boat"],["oi","as in coin"],["oy","as in boy"],["ou","as in cloud"],["ow","as in snow / cow"],["ar","as in car"],["or","as in fork"],["er","as in her"],["ir","as in bird"],["ur","as in turn"],["br","as in brown"],["cr","as in crab"],["dr","as in drum"],["fr","as in frog"],["gr","as in green"],["pr","as in prize"],["tr","as in tree"],["bl","as in blue"],["cl","as in clap"],["fl","as in flag"],["gl","as in glass"],["pl","as in plane"],["sl","as in sleep"],["sp","as in spoon"],["st","as in star"],["str","as in street"],["spr","as in spring"]];
+const clues=[
+["A","A person's family history and the people they came from.","Ancestry"],["B","A place with many trees, plants and wild animals.","Jungle"],["C","People who live in the same area or share a place.","Communities"],["D","A choice you make after thinking.","Decision"],["E","The natural world around us.","Environment"],["F","A person who puts out fires and helps people.","Firefighter"],["G","A large group of islands or land surrounded by water?",""],["H","The town or city where someone grew up.","Hometown"],["I","Something that is not usual or ordinary.","Extraordinary"],["J","A trip from one place to another.","Journey"],["K","A person who rules a kingdom.","Queen"],["L","Stories, poems and other written works.","Literature"],["M","A very large natural rise of land.","Mountains"],["N","A person who lives near you.","Neighbor"],["O","A promise or duty you are expected to do.","Obligations"],["P","A document you need to travel to another country.","Passport"],["Q","A female ruler of a kingdom.","Queen"],["R","A duty or task you are expected to take care of.","Responsibilities"],["S","A place where you can stay safe.","Shelter"],["T","A paper that lets you travel or enter an event.","Ticket"],["U","A town or city area, not the countryside.","Urban"],["V","A long trip, often by sea.","Voyage"],["W","The opposite of best.","Worst"],["Y","Not old; at an early age.","Young"],["Z","A place where animals live naturally.",""]
+];
+let grade="5",currentWord=null,currentNumber=null,currentLetter=null,recorder=null,recordedChunks=[],recordingMode=null,gateRecorder=null,gateChunks=[],gateWord="",clueIndex=-1,history=[];
+const DB_NAME="spellaton2026-db",STORE="audio";
+function getWords(){return lists[grade]}
+function speak(text){if(!("speechSynthesis" in window)){alert("Speech synthesis is not supported in this browser.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
+function saySpelling(word){speak(word.split("").join(" ... "))}
+function showTab(id){document.querySelectorAll(".tabcontent").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="history")renderHistory()}
+function startGate(mode){gateWord=lists["5"][Math.floor(Math.random()*75)];document.getElementById("gateTask").classList.remove("hidden");document.getElementById("gateWrite").classList.toggle("hidden",mode!=="write");document.getElementById("gateVoice").classList.toggle("hidden",mode!=="voice");document.getElementById("gatePrompt").textContent="Listen carefully and repeat this word: "+gateWord;speak(gateWord);document.getElementById("gateFeedback").classList.add("hidden");}
+function speakGate(){speak(gateWord)}
+function checkGate(){let v=document.getElementById("gateAnswer").value.trim();let f=document.getElementById("gateFeedback");f.classList.remove("hidden");if(v.toLowerCase()===gateWord.toLowerCase()){f.textContent="Great work! You are ready to practise.";f.className="status good";setTimeout(enterApp,800)}else{f.textContent="Not quite. Listen again and try once more.";f.className="status warn"}}
+async function beginGateRecording(){try{gateChunks=[];gateRecorder=new MediaRecorder(await navigator.mediaDevices.getUserMedia({audio:true}));gateRecorder.ondataavailable=e=>gateChunks.push(e.data);gateRecorder.start();document.getElementById("gateVoiceStatus").textContent="Recording… say the word clearly."}catch(e){document.getElementById("gateVoiceStatus").textContent="Microphone unavailable. Please choose the typing option."}}
+function stopGateRecording(){if(!gateRecorder||gateRecorder.state!=="recording"){document.getElementById("gateVoiceStatus").textContent="Start recording first.";return}gateRecorder.onstop=()=>{document.getElementById("gateVoiceStatus").textContent="Recording captured. Welcome to Spellaton2026!";enterApp()};gateRecorder.stop()}
+function enterApp(){document.getElementById("gate").classList.add("hidden");document.getElementById("app").classList.remove("hidden");renderAll()}
+function changeGrade(){grade=document.getElementById("grade").value;renderAll()}
+function renderAll(){renderAlphabet();renderCombos();renderWords();renderHistory()}
+function renderAlphabet(){document.getElementById("alphabet").innerHTML=alphabet.map(l=>`<div class="worditem"><b>${l}</b> <button class="soft" onclick="speakLetterName('${l}')">🔊 Listen</button></div>`).join("")}
+function speakLetterName(l){speak(l)}
+function renderCombos(){document.getElementById("clusters").innerHTML=combos.map(([c,ex])=>`<div class="worditem"><b>${c}</b> <small>${ex}</small><button class="soft" onclick="speak('${c}')">🔊</button></div>`).join("")}
+function renderWords(){document.getElementById("learnWords").innerHTML=getWords().map((w,i)=>`<div class="worditem"><small>#${i+1}</small> <b>${w}</b><button class="soft" onclick="speak('${w.replace(/'/g,"\\'")}')">🔊</button></div>`).join("")}
+function newLetter(){currentLetter=alphabet[Math.floor(Math.random()*26)];document.getElementById("practiceLetter").textContent=currentLetter;document.getElementById("practiceStatus").textContent="Say the letter name: "+currentLetter}
+function speakLetter(){if(!currentLetter){newLetter()}speakLetterName(currentLetter)}
+function newRandomWord(){currentNumber=Math.floor(Math.random()*75)+1;currentWord=getWords()[currentNumber-1];document.getElementById("randomNumber").textContent="#"+currentNumber;document.getElementById("randomWord").textContent=currentWord;document.getElementById("randomStatus").textContent="Listen, then spell the word aloud, one letter at a time."}
+function speakCurrentWord(){if(!currentWord){newRandomWord()}speak(currentWord)}
+async function startRecording(mode){if(recorder&&recorder.state==="recording"){alert("Stop the current recording first.");return}try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];recordingMode=mode;recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>recordedChunks.push(e.data);recorder.onstop=async()=>{let blob=new Blob(recordedChunks,{type:"audio/webm"});stream.getTracks().forEach(t=>t.stop());let item={id:Date.now(),mode,grade,word:mode==="practice"?currentLetter:mode==="random"?currentWord:clues[clueIndex]?.[2]||document.getElementById("clueAnswer").value,number:mode==="random"?currentNumber:null,typed:mode==="pasapalabra"?document.getElementById("clueAnswer").value:"",date:new Date().toLocaleString(),audio:blob};await saveItem(item);setStatus(mode,"Recording saved to History.")};recorder.start();setStatus(mode,"Recording… speak clearly. Press Stop & save when finished.");}catch(e){setStatus(mode,"Microphone permission is needed. Check your browser settings and try again.")}}
+function stopRecording(){if(!recorder||recorder.state!=="recording"){alert("Start a recording first.");return}recorder.stop()}
+function setStatus(mode,msg){let id=mode==="practice"?"practiceStatus":mode==="random"?"randomStatus":"clueStatus";document.getElementById(id).textContent=msg}
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id"});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function saveItem(item){try{let db=await openDB();await new Promise((res,rej)=>{let tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(item);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});}catch(e){item.audio=null;let arr=JSON.parse(localStorage.getItem("spellaton-meta")||"[]");arr.push({...item,audio:null});localStorage.setItem("spellaton-meta",JSON.stringify(arr))}renderHistory()}
+async function getHistory(){try{let db=await openDB();return await new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.id-a.id));r.onerror=()=>rej(r.error)})}catch(e){return JSON.parse(localStorage.getItem("spellaton-meta")||"[]").reverse()}}
+async function renderHistory(){let el=document.getElementById("historyList");if(!el)return;let items=await getHistory();if(!items.length){el.innerHTML='<p class="muted">No recordings yet. Complete a practice or game activity to see it here.</p>';return}el.innerHTML=items.map((x,i)=>`<div class="history-item"><b>${escapeHtml(x.word||"Practice recording")}</b> <span class="muted">— ${escapeHtml(x.mode)} · ${x.grade}th Grade${x.number?" · Word #"+x.number:""}</span><div class="muted">${escapeHtml(x.date||"")}</div>${x.typed?`<div>Typed answer: ${escapeHtml(x.typed)}</div>`:""}${x.audio?`<audio controls src="${URL.createObjectURL(x.audio)}"></audio>`:'<small class="muted">Audio was not stored by this browser.</small>'}</div>`).join("")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function clearHistory(){if(!confirm("Delete all saved Spellaton history and recordings from this browser?"))return;try{let db=await openDB();await new Promise(res=>{let tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).clear();tx.oncomplete=res})}catch(e){}localStorage.removeItem("spellaton-meta");renderHistory()}
+function startPasapalabra(){clueIndex=-1;nextClue()}
+function nextClue(){clueIndex=(clueIndex+1)%clues.length;let c=clues[clueIndex];document.getElementById("clueLetter").textContent=c[0];document.getElementById("clueText").textContent=c[1];document.getElementById("clueAnswer").value="";document.getElementById("clueStatus").textContent="Type the word that matches the clue. Then record yourself spelling it."}
+function checkClue(){let c=clues[clueIndex];if(!c){startPasapalabra();return}let answer=document.getElementById("clueAnswer").value.trim();let expected=c[2];let el=document.getElementById("clueStatus");if(!expected){el.textContent="This letter is a bonus round. Press Next / Pass for another clue.";return}if(answer.toLowerCase()===expected.toLowerCase()){el.textContent="Correct! Now record yourself spelling "+expected+" aloud.";el.className="status good";speak(expected)}else{el.textContent="Not yet — try again, or press Next / Pass.";el.className="status warn"}}
+renderAlphabet();renderCombos();
+</script>
+</body>
+</html>
